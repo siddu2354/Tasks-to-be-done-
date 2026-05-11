@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks to be done by Siddu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --klu-red: #b30000; --klu-dark: #343a40; --bg-gray: #f4f7f6; }
+        body { font-family: 'Roboto', sans-serif; background: var(--bg-gray); margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        .streak-header { background: var(--klu-red); color: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .wrapper { display: flex; flex: 1; overflow: hidden; }
+        .sidebar { width: 250px; background: var(--klu-dark); color: #ced4da; padding: 20px 0; }
+        .nav-item { padding: 15px 25px; cursor: pointer; border-left: 4px solid transparent; }
+        .nav-active { background: #495057; color: white; border-left: 4px solid var(--klu-red); }
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .lms-card { background: white; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border: 1px solid #dee2e6; text-align: left; }
+        .btn { padding: 10px 20px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; }
+        .btn-red { background: var(--klu-red); color: white; }
+        #loginOverlay { position: fixed; inset: 0; background: #e9ecef; display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .login-box { background: white; padding: 40px; border-radius: 8px; width: 400px; text-align: center; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .file-link { display: block; color: #0056b3; text-decoration: none; font-size: 13px; margin-bottom: 5px; padding: 5px; background: #e9ecef; border-radius: 4px; border-left: 3px solid var(--klu-red); }
+    </style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="login-box">
+        <div style="background: var(--klu-red); color: white; padding: 15px; margin: -40px -40px 30px -40px; border-radius: 8px 8px 0 0; font-weight: bold;">STUDENT PORTAL LOGIN</div>
+        <h3>Tasks to be done by Siddu</h3>
+        <input type="password" id="passInput" placeholder="Password">
+        <button class="btn btn-red" style="width: 100%;" onclick="login()">Log in</button>
+    </div>
+</div>
+
+<div class="streak-header">
+    <div style="font-size: 22px; font-weight: bold;">🔥 Day Streaks: 55 Days</div>
+    <div id="userLabel" style="font-weight: 500;">Guest</div>
+</div>
+
+<div class="wrapper">
+    <div class="sidebar">
+        <div class="nav-item nav-active">🏠 Dashboard</div>
+        <div class="nav-item">📚 My Courses</div>
+        <div class="nav-item" onclick="logout()" style="margin-top: 50px; color: #ff8787;">🚪 Logout</div>
+    </div>
+    <div class="main-content">
+        <div id="actionArea"></div>
+        <div class="lms-card">
+            <h3>Task History & Status</h3>
+            <table>
+                <thead>
+                    <tr><th>Day Item</th><th>Task Description</th><th>Attachments</th><th>Status</th></tr>
+                </thead>
+                <tbody id="taskTableBody"></tbody>
+            </table>
+            <button id="clearBtn" class="btn" style="margin-top: 20px; background: #ddd; display: none;" onclick="clearHistory()">Clear History</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SENDER_PASS = "Siddu2354";
+    const RECEIVER_PASS = "Nithin2354";
+
+    function login() {
+        const pass = document.getElementById('passInput').value;
+        if (pass === SENDER_PASS) {
+            sessionStorage.setItem('role', 'Siddu');
+            startApp();
+        } else if (pass === RECEIVER_PASS) {
+            sessionStorage.setItem('role', 'Nithin');
+            startApp();
+        } else {
+            alert("Invalid Password!");
+        }
+    }
+
+    function logout() {
+        sessionStorage.clear();
+        location.reload();
+    }
+
+    function startApp() {
+        const role = sessionStorage.getItem('role');
+        if (!role) return;
+
+        document.getElementById('loginOverlay').style.display = 'none';
+        const userLabel = document.getElementById('userLabel');
+        const clearBtn = document.getElementById('clearBtn');
+
+        if (role === 'Siddu') {
+            userLabel.innerText = "Instructor: Siddu";
+            clearBtn.style.display = 'block';
+            renderSenderUI();
+        } else {
+            userLabel.innerText = "Student: Nithin";
+            renderReceiverUI();
+        }
+        renderTable();
+    }
+
+    function renderSenderUI() {
+        document.getElementById('actionArea').innerHTML = `
+            <div class="lms-card">
+                <h3>Create New Assignment</h3>
+                <input type="text" id="dayInput" placeholder="e.g. Day-1">
+                <input type="text" id="taskDesc" placeholder="Describe the task...">
+                <p style="text-align:left; font-size:12px; color:#666; margin:5px 0;">Upload Files:</p>
+                <input type="file" id="fileInput" multiple>
+                <button class="btn btn-red" id="publishBtn" onclick="addTask()">Publish Assignment</button>
+            </div>`;
+    }
+
+    function renderReceiverUI() {
+        document.getElementById('actionArea').innerHTML = `
+            <div class="lms-card" style="border-left: 5px solid #28a745;">
+                <h3 style="color: #28a745;">Active Assignment</h3>
+                <p>Download the files below and click "Submit" when finished.</p>
+            </div>`;
+    }
+
+    async function addTask() {
+        const day = document.getElementById('dayInput').value;
+        const desc = document.getElementById('taskDesc').value;
+        const fileInput = document.getElementById('fileInput');
+        const publishBtn = document.getElementById('publishBtn');
+
+        if(!day || !desc) {
+            alert("Please fill in the Day and Description!");
+            return;
+        }
+
+        // Disable button while processing to prevent double-clicks
+        publishBtn.innerText = "Publishing...";
+        publishBtn.disabled = true;
+
+        const files = Array.from(fileInput.files);
+        const filePromises = files.map(file => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve({ name: file.name, data: e.target.result });
+                reader.onerror = (e) => reject(e);
+                reader.readAsDataURL(file);
+            });
+        });
+
+        try {
+            const fileArray = await Promise.all(filePromises);
+            let tasks = JSON.parse(localStorage.getItem('klu_tasks') || "[]");
+            
+            // Explicitly setting status to "Not Checked"
+            tasks.push({ day, desc, files: fileArray, status: "Not Checked" });
+            localStorage.setItem('klu_tasks', JSON.stringify(tasks));
+            
+            alert("Assignment Published Successfully!");
+            
+            // Reset fields
+            document.getElementById('dayInput').value = "";
+            document.getElementById('taskDesc').value = "";
+            fileInput.value = "";
+            
+            renderTable();
+        } catch (err) {
+            alert("Error processing files. Try again.");
+            console.error(err);
+        } finally {
+            publishBtn.innerText = "Publish Assignment";
+            publishBtn.disabled = false;
+        }
+    }
+
+    function submitTask(index) {
+        let tasks = JSON.parse(localStorage.getItem('klu_tasks'));
+        tasks[index].status = "Submitted";
+        localStorage.setItem('klu_tasks', JSON.stringify(tasks));
+        renderTable();
+    }
+
+    function clearHistory() {
+        if(confirm("Clear all tasks?")) {
+            localStorage.removeItem('klu_tasks');
+            renderTable();
+        }
+    }
+
+    function renderTable() {
+        const tasks = JSON.parse(localStorage.getItem('klu_tasks') || "[]");
+        const tbody = document.getElementById('taskTableBody');
+        const role = sessionStorage.getItem('role');
+
+        tbody.innerHTML = tasks.map((t, i) => `
+            <tr>
+                <td style="color: var(--klu-red); font-weight: bold;">${t.day}</td>
+                <td>${t.desc}</td>
+                <td>
+                    ${t.files && t.files.length > 0 ? 
+                        t.files.map(f => `<a href="${f.data}" download="${f.name}" class="file-link">📄 ${f.name}</a>`).join('') 
+                        : '<span style="color:#999; font-size:12px;">No Files</span>'}
+                </td>
+                <td>
+                    <span style="color: ${t.status === 'Submitted' ? 'green' : 'red'}; font-weight: bold;">${t.status}</span>
+                    ${role === 'Nithin' && t.status === 'Not Checked' ? 
+                        `<button class="btn btn-red" style="padding: 5px 10px; margin-left: 10px; font-size: 11px;" onclick="submitTask(${i})">Submit</button>` : ''}
+                </td>
+            </tr>`).reverse().join('');
+    }
+
+    window.onload = startApp;
+</script>
+</body>
+</html>
